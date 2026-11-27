@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your Niche Store</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛍️</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f8;--surface:#fff;--ink:#14202b;--muted:#5b6b78;--line:#d8e0e6;--accent:#0f766e;--accent-ink:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e161c;--surface:#16212a;--ink:#e8eef2;--muted:#93a4b1;--line:#27363f;--accent:#2dd4bf;--accent-ink:#06211e}}
+:root[data-theme="dark"]{--bg:#0e161c;--surface:#16212a;--ink:#e8eef2;--muted:#93a4b1;--line:#27363f;--accent:#2dd4bf;--accent-ink:#06211e}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:12px 20px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:10}
+h1{font-size:1.25rem;margin:0;font-weight:700}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:10px 16px;font-weight:700}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hero{max-width:1100px;margin:0 auto;padding:48px 20px 24px}
+.hero h2{font-size:clamp(2rem,6vw,3.4rem);line-height:1.1;margin:0 0 12px;max-width:16ch}
+.hero p{color:var(--muted);max-width:52ch;margin:0}
+.tools{max-width:1100px;margin:0 auto;padding:8px 20px;display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:6px 14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grid{max-width:1100px;margin:0 auto;padding:12px 20px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.img{aspect-ratio:4/3;background:var(--line);display:grid;place-items:center;font-size:3rem}
+.img img{width:100%;height:100%;object-fit:cover}
+.body{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.body h3{margin:0;font-size:1rem}.body p{margin:0;color:var(--muted);font-size:.9rem;flex:1}
+.price{font-weight:700;font-size:1.1rem}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#drawer{position:fixed;inset:0 0 0 auto;width:min(420px,100%);background:var(--surface);border-left:1px solid var(--line);z-index:20;transform:translateX(100%);transition:transform .2s;display:flex;flex-direction:column;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+#drawer.open{transform:none}
+#items{flex:1;overflow:auto}
+.line{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.qty button{width:28px;height:28px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px}
+input,select{width:100%;padding:10px;margin:4px 0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+#checkout{display:none}
+footer{text-align:center;color:var(--muted);padding:24px 20px 40px;font-size:.85rem}
+@media (prefers-reduced-motion:reduce){#drawer{transition:none}}
+</style>
+</head>
+<body>
+<header><h1 id="name"></h1><button class="btn ghost" id="cartBtn" aria-label="Open cart">Cart (<span id="count">0</span>)</button></header>
+<section class="hero"><h2 id="tagline"></h2><p id="intro"></p></section>
+<div class="tools" id="cats" role="group" aria-label="Categories"></div>
+<main class="grid" id="grid"></main>
+<footer id="foot"></footer>
+
+<aside id="drawer" aria-label="Cart">
+  <div class="row"><h2 style="margin:0">Your cart</h2><button class="btn ghost" id="close">Close</button></div>
+  <div id="items"></div>
+  <div class="row" style="padding:12px 0"><strong>Total</strong><strong id="total"></strong></div>
+  <button class="btn" id="goCheckout">Check out</button>
+  <div id="checkout">
+    <label>Full name<input id="cName" autocomplete="name"></label>
+    <label>Phone<input id="cPhone" autocomplete="tel"></label>
+    <label>Who is the gift for?<input id="cTo"></label>
+    <label>Their delivery address<input id="cAddr" autocomplete="street-address"></label>
+    <label>Gift message (optional)<input id="cNote" maxlength="200"></label>
+    <button class="btn" id="send" style="width:100%">Send order</button>
+  </div>
+</aside>
+
+<script>
+/* ============ EDIT THIS BLOCK ============ */
+const STORE = {
+  name: "Your Store Name",
+  tagline: "Gifts people actually keep.",
+  intro: "Thoughtful gifts for birthdays, thank-yous and just-because. We send them straight to the person you are spoiling, with your message inside.",
+  currency: "R",                 // R, $, £, €
+  whatsapp: "27800000000",       // your number, country code, no + or spaces
+  email: "you@example.com",      // fallback for orders
+  payLinkNote: "We confirm stock and send a PayFast or Ozow payment link before shipping. Delivery in South Africa usually takes 3 to 7 working days."
+};
+/* One entry per product. Copy the supplier's product page URL into "supplier" (only you see it, it is not shown). 
+   "payLink" is optional: a Stripe / PayFast / Yoco payment link for that product. */
+const PRODUCTS = [
+  {id:1, name:"Sample: personalised mug",      price:149, cat:"Under R250",  emoji:"☕", img:"", desc:"Replace with a real product.", supplier:"", payLink:""},
+  {id:2, name:"Sample: scented candle set",    price:229, cat:"Under R250",  emoji:"🕯️", img:"", desc:"Replace with a real product.", supplier:"", payLink:""},
+  {id:3, name:"Sample: leather gift wallet",   price:399, cat:"R250 to R600", emoji:"👛", img:"", desc:"Replace with a real product.", supplier:"", payLink:""},
+  {id:4, name:"Sample: spa gift hamper",       price:749, cat:"Premium",      emoji:"🎁", img:"", desc:"Replace with a real product.", supplier:"", payLink:""}
+];
+/* ========================================= */
+
+const $=id=>document.getElementById(id);
+const money=n=>STORE.currency+n.toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2});
+let cart={},filter="All";
+try{cart=JSON.parse(localStorage.getItem("cart")||"{}")}catch(e){cart={}}
+const save=()=>{try{localStorage.setItem("cart",JSON.stringify(cart))}catch(e){}};
+
+document.title=STORE.name;$("name").textContent=STORE.name;$("tagline").textContent=STORE.tagline;$("intro").textContent=STORE.intro;
+$("foot").textContent="© "+new Date().getFullYear()+" "+STORE.name+". "+STORE.payLinkNote;
+
+function renderCats(){
+  const cats=["All",...new Set(PRODUCTS.map(p=>p.cat))];
+  $("cats").innerHTML="";
+  cats.forEach(c=>{const b=document.createElement("button");b.className="chip";b.textContent=c;b.setAttribute("aria-pressed",c===filter);
+    b.onclick=()=>{filter=c;renderCats();renderGrid()};$("cats").appendChild(b)});
+}
+function renderGrid(){
+  $("grid").innerHTML="";
+  PRODUCTS.filter(p=>filter==="All"||p.cat===filter).forEach(p=>{
+    const c=document.createElement("article");c.className="card";
+    c.innerHTML=`<div class="img">${p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy">`:p.emoji}</div>
+    <div class="body"><h3></h3><p></p><div class="row"><span class="price">${money(p.price)}</span><button class="btn">Add to cart</button></div></div>`;
+    c.querySelector("h3").textContent=p.name;c.querySelector("p").textContent=p.desc;
+    c.querySelector("button").onclick=()=>{cart[p.id]=(cart[p.id]||0)+1;save();renderCart();openCart()};
+    $("grid").appendChild(c);
+  });
+}
+function renderCart(){
+  let total=0,n=0;$("items").innerHTML="";
+  Object.keys(cart).forEach(id=>{
+    const p=PRODUCTS.find(x=>x.id==id);if(!p)return;const q=cart[id];total+=p.price*q;n+=q;
+    const d=document.createElement("div");d.className="line";
+    d.innerHTML=`<div><div></div><small>${money(p.price)} each</small></div><div class="qty"><button aria-label="Fewer">−</button> <span>${q}</span> <button aria-label="More">+</button></div>`;
+    d.querySelector("div div").textContent=p.name;
+    const [m,pl]=d.querySelectorAll("button");
+    m.onclick=()=>{cart[id]--;if(cart[id]<=0)delete cart[id];save();renderCart()};
+    pl.onclick=()=>{cart[id]++;save();renderCart()};
+    $("items").appendChild(d);
+  });
+  if(!n)$("items").innerHTML="<p style='color:var(--muted)'>Your cart is empty.</p>";
+  $("count").textContent=n;$("total").textContent=money(total);
+}
+const openCart=()=>$("drawer").classList.add("open");
+$("cartBtn").onclick=openCart;$("close").onclick=()=>$("drawer").classList.remove("open");
+$("goCheckout").onclick=()=>{$("checkout").style.display="block";$("goCheckout").style.display="none"};
+$("send").onclick=()=>{
+  const name=$("cName").value.trim(),phone=$("cPhone").value.trim(),addr=$("cAddr").value.trim();
+  if(!Object.keys(cart).length)return alert("Your cart is empty.");
+  if(!name||!phone||!addr)return alert("Please fill in your name, phone and delivery address.");
+  let t=0;const lines=Object.keys(cart).map(id=>{const p=PRODUCTS.find(x=>x.id==id);t+=p.price*cart[id];
+    return cart[id]+" x "+p.name+" ("+money(p.price*cart[id])+")"+(p.payLink?" Pay: "+p.payLink:"")});
+  const msg="New gift order from "+name+"\n"+lines.join("\n")+"\nTotal: "+money(t)+"\nBuyer phone: "+phone+"\nSend to: "+($("cTo").value.trim()||"(same as buyer)")+"\nAddress: "+addr+"\nGift message: "+($("cNote").value.trim()||"none");
+  window.open("https://wa.me/"+STORE.whatsapp+"?text="+encodeURIComponent(msg),"_blank");
+};
+renderCats();renderGrid();renderCart();
+</script>
+</body>
+</html>
